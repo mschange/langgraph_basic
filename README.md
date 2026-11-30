@@ -338,6 +338,14 @@ DEEPSEEK_API_KEY=your_api_key_here
 | `111_subgraph_no_cross_call_memory.py` | 父图有记忆 ≠ 子图跨调用记忆 |
 | `112_subgraph_multi_invoke_isolated.py` | 同 thread 多次 invoke 彼此隔离 |
 
+### 第四十章：多子图编排与状态污染（对应 `40.md`）
+
+| 文件 | 内容 |
+|------|------|
+| `113_multi_subgraph_serial.py` | 单节点串行两个 per-thread 子图（历史累积） |
+| `114_multi_subgraph_routed.py` | 独立节点 + 路由并行，编排解耦 |
+| `115_stateless_subgraph_parent_reducer.py` | Stateless 子图 + 父图 reducer 累加 |
+
 ## 运行
 
 ```bash
@@ -549,6 +557,11 @@ python 110_subgraph_checkpoint_strategies.py per_thread
 python 110_subgraph_checkpoint_strategies.py stateless
 python 111_subgraph_no_cross_call_memory.py               # 需要 DEEPSEEK_API_KEY
 python 112_subgraph_multi_invoke_isolated.py              # 需要 DEEPSEEK_API_KEY
+
+# 第四十章
+python 113_multi_subgraph_serial.py                       # 需要 DEEPSEEK_API_KEY
+python 114_multi_subgraph_routed.py                       # 需要 DEEPSEEK_API_KEY
+python 115_stateless_subgraph_parent_reducer.py
 ```
 
 ## 核心概念
@@ -660,6 +673,8 @@ parent_builder.add_node("subgraph_node", subgraph)           # 节点挂载
 subgraph = builder.compile()                   # per-invocation：单次内可恢复
 subgraph = builder.compile(checkpointer=True)  # per-thread：跨调用累积
 subgraph = builder.compile(checkpointer=False) # stateless：interrupt 不可恢复
+# 多子图：各自有检查点命名空间，污染多在「同一子图跨调用」；父图 reducer 也会累积
+parent_builder.add_conditional_edges(START, router, path_map=[...])  # 可并行按需触发
 ```
 
 ## 状态定义怎么选
