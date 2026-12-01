@@ -346,6 +346,13 @@ DEEPSEEK_API_KEY=your_api_key_here
 | `114_multi_subgraph_routed.py` | 独立节点 + 路由并行，编排解耦 |
 | `115_stateless_subgraph_parent_reducer.py` | Stateless 子图 + 父图 reducer 累加 |
 
+### 第四十一章：子图流式输出（对应 `41.md`）
+
+| 文件 | 内容 |
+|------|------|
+| `116_subgraph_stream_updates.py` | `subgraphs=True` + updates，观察子图内部节点 |
+| `117_subgraph_stream_messages.py` | `subgraphs=True` + messages，逐 token 多轮 |
+
 ## 运行
 
 ```bash
@@ -562,6 +569,10 @@ python 112_subgraph_multi_invoke_isolated.py              # 需要 DEEPSEEK_API_
 python 113_multi_subgraph_serial.py                       # 需要 DEEPSEEK_API_KEY
 python 114_multi_subgraph_routed.py                       # 需要 DEEPSEEK_API_KEY
 python 115_stateless_subgraph_parent_reducer.py
+
+# 第四十一章
+python 116_subgraph_stream_updates.py
+python 117_subgraph_stream_messages.py                    # 需要 DEEPSEEK_API_KEY
 ```
 
 ## 核心概念
@@ -675,6 +686,8 @@ subgraph = builder.compile(checkpointer=True)  # per-thread：跨调用累积
 subgraph = builder.compile(checkpointer=False) # stateless：interrupt 不可恢复
 # 多子图：各自有检查点命名空间，污染多在「同一子图跨调用」；父图 reducer 也会累积
 parent_builder.add_conditional_edges(START, router, path_map=[...])  # 可并行按需触发
+# 子图流式：subgraphs=True；列表 stream_mode 产出 (命名空间, mode, 负载)；根图命名空间为 ()
+for ns, mode, data in graph.stream(input, subgraphs=True, stream_mode=["updates"]): ...
 ```
 
 ## 状态定义怎么选
