@@ -353,6 +353,13 @@ DEEPSEEK_API_KEY=your_api_key_here
 | `116_subgraph_stream_updates.py` | `subgraphs=True` + updates，观察子图内部节点 |
 | `117_subgraph_stream_messages.py` | `subgraphs=True` + messages，逐 token 多轮 |
 
+### 第四十二章：子图跨图跳转 Command.PARENT（对应 `42.md`）
+
+| 文件 | 内容 |
+|------|------|
+| `118_command_parent.py` | 子图 `Command` 跳转到父图 `node_b` |
+| `119_command_parent_update_fields.py` | update 只写入父图 schema 字段 |
+
 ## 运行
 
 ```bash
@@ -573,6 +580,10 @@ python 115_stateless_subgraph_parent_reducer.py
 # 第四十一章
 python 116_subgraph_stream_updates.py
 python 117_subgraph_stream_messages.py                    # 需要 DEEPSEEK_API_KEY
+
+# 第四十二章
+python 118_command_parent.py
+python 119_command_parent_update_fields.py
 ```
 
 ## 核心概念
@@ -688,6 +699,8 @@ subgraph = builder.compile(checkpointer=False) # stateless：interrupt 不可恢
 parent_builder.add_conditional_edges(START, router, path_map=[...])  # 可并行按需触发
 # 子图流式：subgraphs=True；列表 stream_mode 产出 (命名空间, mode, 负载)；根图命名空间为 ()
 for ns, mode, data in graph.stream(input, subgraphs=True, stream_mode=["updates"]): ...
+# 子图跨图跳转：update 写父图字段；goto 为父图节点名；graph=Command.PARENT 不能省略
+return Command(update={...}, goto="node_b", graph=Command.PARENT)
 ```
 
 ## 状态定义怎么选
