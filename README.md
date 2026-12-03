@@ -360,6 +360,13 @@ DEEPSEEK_API_KEY=your_api_key_here
 | `118_command_parent.py` | 子图 `Command` 跳转到父图 `node_b` |
 | `119_command_parent_update_fields.py` | update 只写入父图 schema 字段 |
 
+### 第四十三章：提示词链模式（对应 `43.md`）
+
+| 文件 | 内容 |
+|------|------|
+| `120_prompt_chaining.py` | generate → 规则 check → improve → polish |
+| `121_prompt_chaining_llm_check.py` | LLM 结构化检查 + 路由读 check_result |
+
 ## 运行
 
 ```bash
@@ -584,6 +591,10 @@ python 117_subgraph_stream_messages.py                    # 需要 DEEPSEEK_API_
 # 第四十二章
 python 118_command_parent.py
 python 119_command_parent_update_fields.py
+
+# 第四十三章
+python 120_prompt_chaining.py                             # 需要 DEEPSEEK_API_KEY
+python 121_prompt_chaining_llm_check.py                   # 需要 DEEPSEEK_API_KEY
 ```
 
 ## 核心概念
@@ -701,6 +712,8 @@ parent_builder.add_conditional_edges(START, router, path_map=[...])  # 可并行
 for ns, mode, data in graph.stream(input, subgraphs=True, stream_mode=["updates"]): ...
 # 子图跨图跳转：update 写父图字段；goto 为父图节点名；graph=Command.PARENT 不能省略
 return Command(update={...}, goto="node_b", graph=Command.PARENT)
+# 提示词链：顺序依赖 + 条件门控；各阶段单独存字段，便于检查与回退
+builder.add_conditional_edges("generate", check, {"pass": END, "no_pass": "improve"})
 ```
 
 ## 状态定义怎么选
