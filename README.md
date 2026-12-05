@@ -374,6 +374,20 @@ DEEPSEEK_API_KEY=your_api_key_here
 | `122_parallelization.py` | Fan-out 笑话/故事/诗歌，Fan-in 聚合 |
 | `123_parallel_voting.py` | 多评委并行写入 grades，投票汇总 |
 
+### 第四十五章：路由模式（对应 `45.md`）
+
+| 文件 | 内容 |
+|------|------|
+| `124_routing.py` | LLM 结构化分类 + if 映射业务节点 |
+| `125_routing_node_map.py` | 用 NODE_MAP 集中管理语义标签 → 节点名 |
+
+### 第四十六章：编排器与工作节点模式（对应 `46.md`）
+
+| 文件 | 内容 |
+|------|------|
+| `126_orchestrator_worker.py` | Send 动态 fan-out，Worker 并行写章节后汇总 |
+| `127_orchestrator_worker_ordered.py` | 带 section_index，汇总按计划顺序拼接 |
+
 ## 运行
 
 ```bash
@@ -606,6 +620,14 @@ python 121_prompt_chaining_llm_check.py                   # 需要 DEEPSEEK_API_
 # 第四十四章
 python 122_parallelization.py                             # 需要 DEEPSEEK_API_KEY
 python 123_parallel_voting.py
+
+# 第四十五章
+python 124_routing.py                                     # 需要 DEEPSEEK_API_KEY
+python 125_routing_node_map.py                            # 需要 DEEPSEEK_API_KEY
+
+# 第四十六章
+python 126_orchestrator_worker.py                         # 需要 DEEPSEEK_API_KEY
+python 127_orchestrator_worker_ordered.py                 # 需要 DEEPSEEK_API_KEY
 ```
 
 ## 核心概念
@@ -728,6 +750,11 @@ builder.add_conditional_edges("generate", check, {"pass": END, "no_pass": "impro
 # 并行化：多起点 fan-out；列表边 fan-in；同字段并行写须 Annotated[..., add]
 builder.add_edge(START, "a"); builder.add_edge(START, "b")
 builder.add_edge(["a", "b"], "aggregator")
+# 路由：LLM 输出业务语义标签；纯函数映射到节点名；未知分类须兜底
+NODE_MAP = {"story": "model_call_1", "joke": "model_call_2", "poem": "model_call_3"}
+builder.add_conditional_edges("router", route_decision, {...})
+# 编排器—Worker：运行时 Send 动态 fan-out；并行写同字段须 reducer；顺序靠 index
+return [Send("model_call", {"section": s}) for s in state["sections"]]
 ```
 
 ## 状态定义怎么选
