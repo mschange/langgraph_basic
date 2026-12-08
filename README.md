@@ -395,6 +395,13 @@ DEEPSEEK_API_KEY=your_api_key_here
 | `128_evaluator_optimizer.py` | 生成 → 评估 → 不合格带反馈重写 |
 | `129_evaluator_optimizer_max_attempts.py` | attempts 上限 + recursion_limit 兜底 |
 
+### 第四十八章：智能体循环模式（对应 `48.md`）
+
+| 文件 | 内容 |
+|------|------|
+| `130_agent_loop.py` | ReAct：model_node ⇄ ToolNode，无 tool_calls 结束 |
+| `131_agent_loop_recursion_limit.py` | 同上，加 recursion_limit 兜底 |
+
 ## 运行
 
 ```bash
@@ -639,6 +646,10 @@ python 127_orchestrator_worker_ordered.py                 # 需要 DEEPSEEK_API_
 # 第四十七章
 python 128_evaluator_optimizer.py                         # 需要 DEEPSEEK_API_KEY
 python 129_evaluator_optimizer_max_attempts.py            # 需要 DEEPSEEK_API_KEY
+
+# 第四十八章
+python 130_agent_loop.py                                  # 需要 DEEPSEEK_API_KEY
+python 131_agent_loop_recursion_limit.py                  # 需要 DEEPSEEK_API_KEY
 ```
 
 ## 核心概念
@@ -768,6 +779,9 @@ builder.add_conditional_edges("router", route_decision, {...})
 return [Send("model_call", {"section": s}) for s in state["sections"]]
 # 评估器—优化器：生成须消费 feedback；grade 路由；主动 attempts + recursion_limit 防死循环
 builder.add_conditional_edges("evaluator", route, {"accept": END, "reject": "generator"})
+# Agent 循环：bind_tools + ToolNode；路由只看最后一条消息是否有 tool_calls
+builder.add_conditional_edges("model_node", router, path_map=["tool_node", END])
+builder.add_edge("tool_node", "model_node")
 ```
 
 ## 状态定义怎么选
